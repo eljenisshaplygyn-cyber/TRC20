@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Создать кошелек - TRC-20 Wallet Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Создание нового кошелька</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="alias" class="form-label">Псевдоним кошелька (опционально)</label>
+                        <input type="text" class="form-control" id="alias" name="alias"
+                               placeholder="Например: Основной кошелек">
+                        <small class="form-text text-muted">
+                            Удобное название для идентификации кошелька
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="client_name" class="form-label">Клиент (опционально)</label>
+                        <input type="text" class="form-control" id="client_name" name="client_name"
+                               placeholder="Например: Иван Иванов">
+                        <small class="form-text text-muted">
+                            Укажите, кому принадлежит этот кошелек
+                        </small>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Важно!</strong> После создания кошелька вы получите сид-фразу.
+                        Сохраните её в безопасном месте - она потребуется для восстановления доступа к кошельку.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-plus-circle"></i> Создать кошелек
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <a href="{{ url_for('index') }}" class="text-muted">
+                        <i class="bi bi-arrow-left"></i> Вернуться к списку кошельков
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Информационная карточка -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5><i class="bi bi-info-circle"></i> Безопасность</h5>
+                <ul>
+                    <li>Приватные ключи и сид-фразы хранятся в зашифрованном виде</li>
+                    <li>Сид-фраза показывается только один раз при создании кошелька</li>
+                    <li>Никогда не передавайте свою сид-фразу третьим лицам</li>
+                    <li>Храните резервную копию сид-фразы в безопасном месте</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

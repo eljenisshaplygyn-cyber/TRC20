@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Детали кошелька - TRC-20 Wallet Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Основная информация -->
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-wallet2"></i> Информация о кошельке</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Адрес:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control wallet-address" id="address"
+                               value="{{ wallet.address }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button"
+                                onclick="copyToClipboard('address')">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('update_wallet_info', address=wallet.address) }}">
+                    <div class="mb-3">
+                        <label for="alias" class="form-label fw-bold">Псевдоним:</label>
+                        <input type="text" class="form-control" id="alias" name="alias"
+                               value="{{ wallet.alias or '' }}" placeholder="Добавить псевдоним">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="client_name" class="form-label fw-bold">Клиент:</label>
+                        <input type="text" class="form-control" id="client_name" name="client_name"
+                               value="{{ wallet.client_name or '' }}" placeholder="Добавить клиента">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Сохранить изменения
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Балансы -->
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-cash-stack"></i> Балансы</h4>
+                <button class="btn btn-light btn-sm" onclick="updateBalance('{{ wallet.address }}')">
+                    <i class="bi bi-arrow-clockwise"></i> Обновить
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted">TRX</h6>
+                            <h3 id="balance-trx">{{ "%.6f"|format(wallet.balance_trx) }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-center p-3 bg-light rounded">
+                            <h6 class="text-muted">USDT (TRC-20)</h6>
+                            <h3 id="balance-usdt">{{ "%.2f"|format(wallet.balance_usdt) }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-muted mt-3 text-center">
+                    <small>Последнее обновление: {{ wallet.updated_at or 'Не обновлялось' }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- AML Проверка -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-shield-check"></i> AML Проверка</h5>
+            </div>
+            <div class="card-body">
+                <div id="aml-result">
+                    {% if wallet.aml_risk_score == 0 %}
+                        <p class="text-muted text-center">Кошелек не проверен</p>
+                    {% else %}
+                        <div class="text-center">
+                            <h2 class="
+                                {% if wallet.aml_risk_score < 30 %}risk-low
+                                {% elif wallet.aml_risk_score < 70 %}risk-medium
+                                {% else %}risk-high{% endif %}">
+                                {{ wallet.aml_risk_score }}
+                            </h2>
+                            <p class="text-muted">Риск-скор</p>
+                            <small class="text-muted">
+                                Последняя проверка: {{ wallet.aml_last_check or 'Н/Д' }}
+                            </small>
+                        </div>
+                    {% endif %}
+                </div>
+                <button class="btn btn-warning w-100 mt-3" onclick="checkAML('{{ wallet.address }}')">
+                    <i class="bi bi-shield-check"></i> Проверить AML
+                </button>
+            </div>
+        </div>
+
+        <!-- Дата создания -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6><i class="bi bi-calendar"></i> Дата создания</h6>
+                <p class="mb-0">{{ wallet.created_at }}</p>
+            </div>
+        </div>
+
+        <!-- Действия -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(elementId) {
+    const element = document.getElementById(elementId);
+    element.select();
+    document.execCommand('copy');
+    alert('Скопировано в буфер обмена!');
+}
+
+function updateBalance(address) {
+    const btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Обновление...';
+
+    fetch(`/wallet/${address}/update_balance`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('balance-trx').textContent = data.trx.toFixed(6);
+            document.getElementById('balance-usdt').textContent = data.usdt.toFixed(2);
+            alert('Балансы обновлены!');
+        } else {
+            alert('Ошибка обновления балансов');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Обновить';
+    })
+    .catch(error => {
+        alert('Ошибка: ' + error);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Обновить';
+    });
+}
+
+function checkAML(address) {
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Проверка...';
+
+    fetch(`/wallet/${address}/aml_check`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let riskClass = 'risk-low';
+            if (data.risk_score >= 70) riskClass = 'risk-high';
+            else if (data.risk_score >= 30) riskClass = 'risk-medium';
+
+            document.getElementById('aml-result').innerHTML = `
+                <div class="text-center">
+                    <h2 class="${riskClass}">${data.risk_score}</h2>
+                    <p class="text-muted">Риск-скор</p>
+                    <p>${data.details}</p>
+                </div>
+            `;
+            alert('AML проверка завершена!');
+        } else {
+            alert('Ошибка AML проверки');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-shield-check"></i> Проверить AML';
+    })
+    .catch(error => {
+        alert('Ошибка: ' + error);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-shield-check"></i> Проверить AML';
+    });
+}
+</script>
+{% endblock %}

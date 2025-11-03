@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Результат AML проверки - TRC-20 Wallet Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-shield-check"></i> Результат AML проверки</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Проверенный адрес:</label>
+                    <div class="wallet-address p-2">{{ result.address }}</div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <h1 class="display-1
+                        {% if result.risk_score < 30 %}risk-low
+                        {% elif result.risk_score < 70 %}risk-medium
+                        {% else %}risk-high{% endif %}">
+                        {{ result.risk_score }}
+                    </h1>
+                    <h5>Риск-скор</h5>
+                    <p class="lead">{{ result.details }}</p>
+                </div>
+
+                <div class="alert
+                    {% if result.risk_level == 'low' %}alert-success
+                    {% elif result.risk_level == 'medium' %}alert-warning
+                    {% else %}alert-danger{% endif %}" role="alert">
+                    <h5>
+                        {% if result.risk_level == 'low' %}
+                            <i class="bi bi-check-circle"></i> Низкий риск
+                        {% elif result.risk_level == 'medium' %}
+                            <i class="bi bi-exclamation-triangle"></i> Средний риск
+                        {% else %}
+                            <i class="bi bi-x-circle"></i> Высокий риск
+                        {% endif %}
+                    </h5>
+                    <p class="mb-0">
+                        {% if result.risk_level == 'low' %}
+                            Адрес безопасен для проведения транзакций.
+                        {% elif result.risk_level == 'medium' %}
+                            Рекомендуется проявить осторожность при работе с этим адресом.
+                        {% else %}
+                            Не рекомендуется проводить транзакции с этим адресом!
+                        {% endif %}
+                    </p>
+                </div>
+
+                {% if result.sources %}
+                <div class="card mt-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">Источники средств</h6>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Тип</th>
+                                    <th>Источник</th>
+                                    <th>Процент</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for source in result.sources %}
+                                <tr>
+                                    <td>
+                                        {% if source.type == 'exchange' %}
+                                            <span class="badge bg-success">Биржа</span>
+                                        {% elif source.type == 'mixer' %}
+                                            <span class="badge bg-warning">Миксер</span>
+                                        {% elif source.type == 'personal' %}
+                                            <span class="badge bg-info">Личный</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">{{ source.type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ source.name }}</td>
+                                    <td>{{ source.percentage }}%</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-grid gap-2 mt-4">
+                    <a href="{{ url_for('aml_check') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-left"></i> Проверить другой адрес
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Вернуться на главную
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Кошелек создан - TRC-20 Wallet Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-check-circle"></i> Кошелек успешно создан!</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success" role="alert">
+                    <h5><i class="bi bi-wallet2"></i> Адрес кошелька:</h5>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" id="address" value="{{ address }}" readonly>
+                        <button class="btn btn-outline-success" type="button" onclick="copyToClipboard('address')">
+                            <i class="bi bi-clipboard"></i> Копировать
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger" role="alert">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Сид-фраза (сохраните в безопасном месте!):</h5>
+                    <p class="text-danger"><strong>ВНИМАНИЕ!</strong> Эта информация показывается только один раз. Сохраните её прямо сейчас!</p>
+                    <div class="input-group mb-3">
+                        <textarea class="form-control" id="mnemonic" rows="3" readonly>{{ mnemonic }}</textarea>
+                        <button class="btn btn-outline-danger" type="button" onclick="copyToClipboard('mnemonic')">
+                            <i class="bi bi-clipboard"></i> Копировать
+                        </button>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning" role="alert">
+                    <h6><i class="bi bi-shield-exclamation"></i> Важные напоминания:</h6>
+                    <ul class="mb-0">
+                        <li>Сид-фраза - это ключ к вашему кошельку</li>
+                        <li>Храните её в безопасном месте (не на компьютере!)</li>
+                        <li>Никому не показывайте сид-фразу</li>
+                        <li>При потере сид-фразы восстановить доступ к кошельку будет невозможно</li>
+                        <li>Эта информация больше не будет показана</li>
+                    </ul>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <a href="{{ url_for('wallet_details', address=address) }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-eye"></i> Перейти к деталям кошелька
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-house"></i> Вернуться на главную
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(elementId) {
+    const element = document.getElementById(elementId);
+    element.select();
+    document.execCommand('copy');
+
+    // Показываем уведомление
+    alert('Скопировано в буфер обмена!');
+}
+</script>
+{% endblock %}
