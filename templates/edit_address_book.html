@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Address - TRC-20 Wallet Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-pencil"></i> Edit Address Book Entry</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Address:</label>
+                        <input type="text" class="form-control font-monospace" 
+                               value="{{ entry.address }}" readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nickname" class="form-label fw-bold">Nickname:</label>
+                        <input type="text" class="form-control" id="nickname" name="nickname"
+                               value="{{ entry.nickname or '' }}" placeholder="e.g., Exchange Wallet">
+                        <small class="form-text text-muted">
+                            A convenient name to identify this address
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="manager" class="form-label fw-bold">Manager:</label>
+                        <input type="text" class="form-control" id="manager" name="manager"
+                               value="{{ entry.manager or '' }}" placeholder="e.g., John Doe">
+                        <small class="form-text text-muted">
+                            Responsible manager for this address
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Statistics:</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong class="text-danger">Total IN:</strong> {{ (entry.total_usdt_in or 0)|format_number }} USDT</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong class="text-success">Total OUT:</strong> {{ (entry.total_usdt_out or 0)|format_number }} USDT</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong class="text-info">Total:</strong> {{ (entry.total_usdt_amount or 0)|format_number }} USDT</p>
+                            </div>
+                            <div class="col-md-12 mt-2">
+                                <p class="mb-1"><strong>Transactions:</strong> {{ entry.transaction_count }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                    <a href="{{ url_for('address_book') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

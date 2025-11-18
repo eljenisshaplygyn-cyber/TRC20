@@ -1,58 +1,87 @@
 {% extends "base.html" %}
 
-{% block title %}Главная - TRC-20 Wallet Manager{% endblock %}
+{% macro usdt_icon() %}
+<span class="usdt-icon">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+        <polygon fill="#4db6ac" points="24,44 2,22.5 10,5 38,5 46,22.5"/>
+        <path fill="#fff" d="M38,22c0-1.436-4.711-2.635-11-2.929V16h8v-6H13v6h8v3.071C14.711,19.365,10,20.564,10,22	s4.711,2.635,11,2.929V36h6V24.929C33.289,24.635,38,23.436,38,22z M24,24c-6.627,0-12-1.007-12-2.25c0-1.048,3.827-1.926,9-2.176	v3.346c0.96,0.06,1.96,0.08,3,0.08s2.04-0.02,3-0.08v-3.346c5.173,0.25,9,1.128,9,2.176C36,22.993,30.627,24,24,24z"/>
+    </svg>
+</span>
+{% endmacro %}
+
+{% macro trx_icon() %}
+<span class="trx-icon">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 482 507.15" width="482" height="507.15">
+        <defs><style>.cls-1{fill:#ff060a;}</style></defs>
+        <g id="tron">
+            <path class="cls-1" d="M475.44,152.78C451.67,130.83,418.79,97.31,392,73.54l-1.58-1.11a30.33,30.33,0,0,0-8.8-4.91h0C317,55.48,16.48-.71,10.62,0A11.07,11.07,0,0,0,6,1.75L4.52,2.94A17.51,17.51,0,0,0,.4,9.59l-.4,1v6.5C33.84,111.34,167.44,420,193.74,492.41c1.59,4.91,4.6,14.26,10.23,14.74h1.26c3,0,15.85-17,15.85-17S450.56,211.9,473.78,182.26a74.25,74.25,0,0,0,7.92-11.73A19.1,19.1,0,0,0,475.44,152.78ZM280,185.19,377.9,104l57.45,52.93Zm-38-5.31L73.3,41.69,346.12,92Zm15.22,36.22,172.58-27.82L232.41,426ZM50.4,55.48,227.82,206,202.14,426.16Z"/>
+        </g>
+    </svg>
+</span>
+{% endmacro %}
+
+{% block title %}Home - TRC-20 Wallet Manager{% endblock %}
 
 {% block content %}
-<div class="row">
-    <!-- Левая колонка: Мои кошельки -->
-    <div class="col-md-2">
+<div class="row g-3">
+    <!-- Left column: Wallets -->
+    <div class="col-md-6 col-lg-6 col-xl-3 pe-3">
         <div class="card">
-            <div class="card-header d-flex flex-column align-items-center">
-                <h5 class="mb-2"><i class="bi bi-wallet2"></i> Мои кошельки</h5>
-                <div class="d-flex flex-column gap-1 w-100">
+            <div class="card-header wallet-header-liquid d-flex flex-column align-items-center">
+                <h5 class="mb-2"><i class="bi bi-wallet2"></i> Wallets</h5>
+                <div class="d-flex flex-row gap-2 justify-content-center">
                     <form action="{{ url_for('update_all_balances') }}" method="POST" style="display: inline;">
-                        <button type="submit" class="btn btn-light btn-sm w-100">
-                            <i class="bi bi-arrow-clockwise"></i> Обновить
+                        <button type="submit" class="btn btn-light btn-sm wallet-action-btn" 
+                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Update balances">
+                            <i class="bi bi-arrow-clockwise"></i>
                         </button>
                     </form>
-                    <a href="{{ url_for('create_wallet') }}" class="btn btn-light btn-sm w-100">
-                        <i class="bi bi-plus-circle"></i> Новый
+                    <a href="{{ url_for('create_wallet') }}" class="btn btn-light btn-sm wallet-action-btn"
+                       data-bs-toggle="tooltip" data-bs-placement="bottom" title="Create new wallet">
+                        <i class="bi bi-plus-circle"></i>
                     </a>
-                    <a href="{{ url_for('import_wallet') }}" class="btn btn-light btn-sm w-100">
-                        <i class="bi bi-download"></i> Импорт
+                    <a href="{{ url_for('import_wallet') }}" class="btn btn-light btn-sm wallet-action-btn"
+                       data-bs-toggle="tooltip" data-bs-placement="bottom" title="Import wallet">
+                        <i class="bi bi-download"></i>
+                    </a>
+                    <a href="{{ url_for('add_wallet') }}" class="btn btn-light btn-sm wallet-action-btn"
+                       data-bs-toggle="tooltip" data-bs-placement="bottom" title="Add wallet for monitoring">
+                        <i class="bi bi-eye"></i>
                     </a>
                 </div>
             </div>
             <div class="card-body" style="max-height: 600px; overflow-y: auto;">
                 {% if wallets %}
-                    <div class="wallets-container">
+                    <div class="wallets-container" id="walletsContainer">
                         {% for wallet in wallets %}
-                        <div class="wallet-card">
+                        <div class="wallet-card" data-wallet-address="{{ wallet.address }}">
                             <div class="d-flex flex-column">
                                 <div class="wallet-card-left">
-                                    <div class="wallet-name">
-                                        <a href="{{ url_for('wallet_details', address=wallet.address) }}" class="wallet-name-link">
-                                            {% if wallet.alias %}
-                                                {{ wallet.alias }}
-                                            {% else %}
-                                                Кошелек {{ loop.index }}
-                                            {% endif %}
-                                        </a>
+                                    <div class="wallet-name-row d-flex justify-content-between align-items-center">
+                                        <div class="wallet-name">
+                                            <a href="{{ url_for('wallet_details', address=wallet.address) }}" class="wallet-name-link">
+                                                {% if wallet.alias %}
+                                                    {{ wallet.alias }}
+                                                {% else %}
+                                                    Wallet {{ loop.index }}
+                                                {% endif %}
+                                            </a>
+                                        </div>
+                                        <div class="balance-usdt">
+                                            {{ wallet.balance_usdt|format_number(2) }} {{ usdt_icon() }}
+                                        </div>
                                     </div>
-                                    <div class="wallet-address-liquid">
-                                        <span class="wallet-address-clickable" 
-                                              onclick="copyToClipboard('{{ wallet.address }}')"
-                                              title="Кликните для копирования адреса">
-                                            {{ wallet.address[:6] }}...{{ wallet.address[-4:] }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="wallet-card-right">
-                                    <div class="balance-usdt">
-                                        {{ wallet.balance_usdt|format_number(2) }} USDT
-                                    </div>
-                                    <div class="balance-trx">
-                                        {{ wallet.balance_trx|format_number(4) }} TRX
+                                    <div class="wallet-address-row d-flex justify-content-between align-items-center">
+                                        <div class="wallet-address-liquid">
+                                            <span class="wallet-address-clickable" 
+                                                  onclick="copyToClipboard('{{ wallet.address }}')"
+                                                  title="Click to copy address">
+                                                {{ wallet.address[:6] }}...{{ wallet.address[-4:] }}
+                                            </span>
+                                        </div>
+                                        <div class="balance-trx">
+                                            {{ wallet.balance_trx|format_number(1) }} {{ trx_icon() }}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -62,13 +91,13 @@
                 {% else %}
                     <div class="text-center py-3">
                         <i class="bi bi-wallet2" style="font-size: 2rem; color: #ccc;"></i>
-                        <h6 class="mt-2 text-muted">Нет кошельков</h6>
+                        <h6 class="mt-2 text-muted">No wallets</h6>
                         <div class="mt-2 d-flex flex-column gap-1">
                             <a href="{{ url_for('create_wallet') }}" class="btn btn-primary btn-sm">
-                                <i class="bi bi-plus-circle"></i> Создать
+                                <i class="bi bi-plus-circle"></i> Create
                             </a>
                             <a href="{{ url_for('import_wallet') }}" class="btn btn-success btn-sm">
-                                <i class="bi bi-download"></i> Импорт
+                                <i class="bi bi-download"></i> Import
                             </a>
                         </div>
                     </div>
@@ -77,74 +106,270 @@
         </div>
     </div>
 
-    <!-- Правая колонка: История транзакций -->
-    <div class="col-md-10">
+    <!-- Right column: Transactions -->
+    <div class="col-md-6 col-lg-6 col-xl-9">
         <div class="card">
-            <div class="card-header">
-                <h4 class="mb-0"><i class="bi bi-clock-history"></i> История транзакций</h4>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="bi bi-clock-history"></i> Transactions</h4>
+                <div class="d-flex align-items-center gap-3">
+                    <form action="{{ url_for('update_all_transactions') }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-light btn-sm" 
+                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Update transactions">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                    </form>
+                    <button class="btn btn-light btn-sm" onclick="toggleFilters()" 
+                            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle filters">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="hideZeroTransactions" 
+                               onchange="toggleZeroTransactions()">
+                        <label class="form-check-label" for="hideZeroTransactions" style="color: white; font-size: 0.9rem;">
+                            Hide zero transactions
+                        </label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="hideTRXTransactions" 
+                               onchange="toggleTRXTransactions()">
+                        <label class="form-check-label" for="hideTRXTransactions" style="color: white; font-size: 0.9rem;">
+                            Hide TRX transactions
+                        </label>
+                    </div>
+                </div>
             </div>
+            
+            <!-- Filters Panel -->
+            <div id="filtersPanel" class="card-body border-bottom" style="display: none; background: rgba(40, 40, 55, 0.5);">
+                <form method="GET" id="filtersForm" onsubmit="return applyFilters(event)">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Type</label>
+                            <select class="form-select form-select-sm" name="filter_type" id="filter_type">
+                                <option value="">All</option>
+                                <option value="transfer" {{ 'selected' if filters.get('type') == 'transfer' else '' }}>Transfer</option>
+                                <option value="trc20_transfer" {{ 'selected' if filters.get('type') == 'trc20_transfer' else '' }}>TRC20 Transfer</option>
+                                <option value="unknown" {{ 'selected' if filters.get('type') == 'unknown' else '' }}>Unknown</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Token</label>
+                            <select class="form-select form-select-sm" name="filter_token" id="filter_token">
+                                <option value="">All</option>
+                                <option value="TRX" {{ 'selected' if filters.get('token') == 'TRX' else '' }}>TRX</option>
+                                <option value="USDT" {{ 'selected' if filters.get('token') == 'USDT' else '' }}>USDT</option>
+                                <option value="TRC20" {{ 'selected' if filters.get('token') == 'TRC20' else '' }}>TRC20</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Wallet</label>
+                            <select class="form-select form-select-sm" name="filter_wallet" id="filter_wallet">
+                                <option value="">All</option>
+                                {% for wallet in wallets %}
+                                <option value="{{ wallet.address }}" {{ 'selected' if filters.get('wallet_address') == wallet.address else '' }}>
+                                    {{ wallet.alias or wallet.address[:10] }}...
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Address (From/To)</label>
+                            <input type="text" class="form-control form-control-sm" name="filter_address" 
+                                   id="filter_address" placeholder="Search address..." 
+                                   value="{{ filters.get('address', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Min Amount</label>
+                            <input type="number" step="0.000001" class="form-control form-control-sm" 
+                                   name="filter_min_amount" id="filter_min_amount" placeholder="0.0"
+                                   value="{{ filters.get('min_amount', '') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted">Max Amount</label>
+                            <input type="number" step="0.000001" class="form-control form-control-sm" 
+                                   name="filter_max_amount" id="filter_max_amount" placeholder="0.0"
+                                   value="{{ filters.get('max_amount', '') }}">
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-search"></i> Apply Filters
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="clearFilters()">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
             <div class="card-body" style="max-height: 600px; overflow-y: auto;">
                 {% if transactions %}
-                    <div class="list-group">
-                        {% for tx in transactions %}
-                        <div class="list-group-item">
-                            <div class="d-flex w-100 justify-content-between">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">
-                                        {% if tx.token == 'USDT' %}
-                                            <span class="badge bg-success">{{ tx.token }}</span>
-                                        {% else %}
-                                            <span class="badge bg-primary">{{ tx.token }}</span>
-                                        {% endif %}
-                                        {% if tx.alias %}
-                                            <span class="badge bg-info">{{ tx.alias }}</span>
-                                        {% endif %}
-                                    </h6>
-                                    <p class="mb-1">
-                                        <small class="text-muted">
-                                            {% if tx.type == 'transfer' or tx.type == 'trc20_transfer' %}
-                                                {% if tx.from_address and tx.from_address|upper == tx.wallet_address|upper %}
-                                                    <i class="bi bi-arrow-right text-danger"></i> Отправлено
-                                                {% else %}
-                                                    <i class="bi bi-arrow-left text-success"></i> Получено
-                                                {% endif %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-sm" id="transactionsTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"></th>
+                                    <th style="width: 100px; font-weight: normal; text-transform: uppercase; cursor: pointer;" 
+                                        onclick="sortTable('type')">
+                                        TYPE
+                                        {% if sort_by == 'type' %}
+                                            {% if sort_order == 'ASC' %}
+                                                <i class="bi bi-arrow-up"></i>
                                             {% else %}
-                                                <i class="bi bi-arrow-repeat"></i> {{ tx.type }}
+                                                <i class="bi bi-arrow-down"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </th>
+                                    <th style="width: 120px; font-weight: normal; text-transform: uppercase; cursor: pointer;" 
+                                        onclick="sortTable('amount')">
+                                        AMOUNT
+                                        {% if sort_by == 'amount' %}
+                                            {% if sort_order == 'ASC' %}
+                                                <i class="bi bi-arrow-up"></i>
+                                            {% else %}
+                                                <i class="bi bi-arrow-down"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </th>
+                                    <th style="width: 50px; font-weight: normal; text-transform: uppercase; cursor: pointer;" 
+                                        onclick="sortTable('token')">
+                                        CURRENCY
+                                        {% if sort_by == 'token' %}
+                                            {% if sort_order == 'ASC' %}
+                                                <i class="bi bi-arrow-up"></i>
+                                            {% else %}
+                                                <i class="bi bi-arrow-down"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </th>
+                                    <th style="width: 150px; font-weight: normal; text-transform: uppercase; cursor: pointer;" 
+                                        onclick="sortTable('wallet_address')">
+                                        WALLET
+                                        {% if sort_by == 'wallet_address' %}
+                                            {% if sort_order == 'ASC' %}
+                                                <i class="bi bi-arrow-up"></i>
+                                            {% else %}
+                                                <i class="bi bi-arrow-down"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </th>
+                                    <th style="width: 150px; font-weight: normal; text-transform: uppercase;">FROM/TO</th>
+                                    <th style="width: 200px; font-weight: normal; text-transform: uppercase; cursor: pointer;" 
+                                        onclick="sortTable('from_address')">
+                                        ADDRESS
+                                        {% if sort_by == 'from_address' %}
+                                            {% if sort_order == 'ASC' %}
+                                                <i class="bi bi-arrow-up"></i>
+                                            {% else %}
+                                                <i class="bi bi-arrow-down"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </th>
+                                    <th style="width: 150px; font-weight: normal; text-transform: uppercase; cursor: pointer;" 
+                                        onclick="sortTable('timestamp')">
+                                        DATE/TIME
+                                        {% if sort_by == 'timestamp' %}
+                                            {% if sort_order == 'ASC' %}
+                                                <i class="bi bi-arrow-up"></i>
+                                            {% else %}
+                                                <i class="bi bi-arrow-down"></i>
+                                            {% endif %}
+                                        {% endif %}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tx in transactions %}
+                                {% set is_sent = tx.from_address and tx.from_address|upper == tx.wallet_address|upper %}
+                                {% set other_address = tx.to_address if is_sent else tx.from_address %}
+                                <tr class="transaction-item" data-amount="{{ tx.amount }}" data-token="{{ tx.token }}">
+                                    <td class="text-center">
+                                        {% if tx.type == 'transfer' or tx.type == 'trc20_transfer' %}
+                                            {% if is_sent %}
+                                                <i class="bi bi-arrow-up text-danger" style="font-size: 1.2rem;"></i>
+                                            {% else %}
+                                                <i class="bi bi-arrow-down text-success" style="font-size: 1.2rem;"></i>
+                                            {% endif %}
+                                        {% else %}
+                                            <i class="bi bi-arrow-repeat text-muted" style="font-size: 1.2rem;"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if tx.type == 'transfer' or tx.type == 'trc20_transfer' %}
+                                            {% if is_sent %}
+                                                <span class="text-danger">Sent</span>
+                                            {% else %}
+                                                <span class="text-success">Received</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">{{ tx.type }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <small style="color: white;">{{ tx.amount|format_number(2) }}</small>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if tx.token == 'USDT' %}
+                                            {{ usdt_icon() }}
+                                        {% elif tx.token == 'TRX' %}
+                                            {{ trx_icon() }}
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ tx.token }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {% if tx.alias %}
+                                                {{ tx.alias }}
+                                            {% else %}
+                                                -
                                             {% endif %}
                                         </small>
-                                        <br>
-                                        <strong>{{ "%.6f"|format(tx.amount) }} {{ tx.token }}</strong>
-                                    </p>
-                                    <small class="text-muted">
-                                        <span class="wallet-address" style="font-size: 0.75rem;">
-                                            {% if tx.tx_hash %}
-                                                {{ tx.tx_hash[:8] }}...{{ tx.tx_hash[-6:] }}
-                                            {% else %}
-                                                Неизвестно
-                                            {% endif %}
-                                        </span>
-                                    </small>
-                                </div>
-                                <div class="text-end">
-                                    <small class="text-muted">
-                                        {% if tx.timestamp %}
-                                            {{ tx.timestamp|timestamp }}
-                                        {% elif tx.created_at %}
-                                            {{ tx.created_at }}
+                                    </td>
+                                    <td>
+                                        {% if other_address and address_book.get(other_address) %}
+                                            {% set addr_info = address_book[other_address] %}
+                                            <small class="text-muted">
+                                                {% if addr_info.nickname %}
+                                                    <strong>{{ addr_info.nickname }}</strong>
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </small>
                                         {% else %}
-                                            -
+                                            <small class="text-muted">-</small>
                                         {% endif %}
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {% if other_address %}
+                                                {{ other_address[:8] }}...{{ other_address[-6:] }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {% if tx.timestamp %}
+                                                {{ tx.timestamp|timestamp }}
+                                            {% elif tx.created_at %}
+                                                {{ tx.created_at }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
                 {% else %}
                     <div class="text-center py-5">
                         <i class="bi bi-clock-history" style="font-size: 3rem; color: #ccc;"></i>
-                        <h5 class="mt-3 text-muted">Нет транзакций</h5>
-                        <p class="text-muted">Транзакции будут отображаться здесь автоматически</p>
+                        <h5 class="mt-3 text-muted">No transactions</h5>
+                        <p class="text-muted">Transactions will be displayed here automatically</p>
                     </div>
                 {% endif %}
             </div>
@@ -152,13 +377,21 @@
     </div>
 </div>
 
-<!-- Статистика внизу -->
+<!-- Statistics at the bottom -->
 {% if wallets %}
 <div class="row mt-4">
     <div class="col-md-4">
         <div class="card balance-card">
             <div class="card-body text-center">
-                <h5><i class="bi bi-wallet2"></i> Всего кошельков</h5>
+                <h5>{{ usdt_icon() }} Total Balance USDT</h5>
+                <h2>{{ (wallets|sum(attribute='balance_usdt'))|format_number(2) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card balance-card">
+            <div class="card-body text-center">
+                <h5><i class="bi bi-wallet2"></i> Total Wallets</h5>
                 <h2>{{ wallets|length }}</h2>
             </div>
         </div>
@@ -166,16 +399,8 @@
     <div class="col-md-4">
         <div class="card balance-card">
             <div class="card-body text-center">
-                <h5><i class="bi bi-currency-bitcoin"></i> Общий баланс TRX</h5>
+                <h5>{{ trx_icon() }} Total Balance</h5>
                 <h2>{{ "%.2f"|format(wallets|sum(attribute='balance_trx')) }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card balance-card">
-            <div class="card-body text-center">
-                <h5><i class="bi bi-cash-coin"></i> Общий баланс USDT</h5>
-                <h2>{{ "%.2f"|format(wallets|sum(attribute='balance_usdt')) }}</h2>
             </div>
         </div>
     </div>
@@ -187,19 +412,276 @@
 <script>
 function copyToClipboard(text) {
     navigator.clipboard.writeText(text).then(function() {
-        // Показываем уведомление об успешном копировании
+        // Show success notification
         const toast = document.createElement('div');
         toast.className = 'alert alert-success position-fixed top-0 start-50 translate-middle-x mt-3';
         toast.style.zIndex = '9999';
-        toast.innerHTML = '<i class="bi bi-check-circle"></i> Адрес скопирован в буфер обмена';
+        toast.innerHTML = '<i class="bi bi-check-circle"></i> Address copied to clipboard';
         document.body.appendChild(toast);
 
         setTimeout(function() {
             toast.remove();
         }, 2000);
     }).catch(function(err) {
-        alert('Ошибка копирования: ' + err);
+        alert('Copy error: ' + err);
     });
 }
+
+function toggleZeroTransactions() {
+    const checkbox = document.getElementById('hideZeroTransactions');
+    const transactions = document.querySelectorAll('.transaction-item');
+    
+    // Сохраняем состояние в localStorage
+    localStorage.setItem('hideZeroTransactions', checkbox.checked ? 'true' : 'false');
+    
+    const trxCheckbox = document.getElementById('hideTRXTransactions');
+    const hideTRX = trxCheckbox && trxCheckbox.checked;
+    
+    transactions.forEach(function(tx) {
+        const amount = parseFloat(tx.getAttribute('data-amount')) || 0;
+        const token = tx.getAttribute('data-token');
+        
+        let shouldHide = false;
+        
+        if (checkbox.checked) {
+            // Hide transactions with amount less than 1
+            if (amount < 1) {
+                shouldHide = true;
+            }
+        }
+        
+        // Также проверяем фильтр TRX если он активен
+        if (hideTRX && token === 'TRX') {
+            shouldHide = true;
+        }
+        
+        tx.style.display = shouldHide ? 'none' : 'table-row';
+    });
+}
+
+function toggleTRXTransactions() {
+    const checkbox = document.getElementById('hideTRXTransactions');
+    const transactions = document.querySelectorAll('.transaction-item');
+    
+    // Сохраняем состояние в localStorage
+    localStorage.setItem('hideTRXTransactions', checkbox.checked ? 'true' : 'false');
+    
+    transactions.forEach(function(tx) {
+        const token = tx.getAttribute('data-token');
+        
+        if (checkbox.checked) {
+            // Hide TRX transactions
+            if (token === 'TRX') {
+                tx.style.display = 'none';
+            } else {
+                tx.style.display = 'table-row';
+            }
+        } else {
+            // Show all transactions
+            tx.style.display = 'table-row';
+        }
+    });
+    
+    // Также применяем фильтр по нулевым транзакциям если он активен
+    const zeroCheckbox = document.getElementById('hideZeroTransactions');
+    if (zeroCheckbox && zeroCheckbox.checked) {
+        toggleZeroTransactions();
+    }
+}
+
+// Восстанавливаем состояние при загрузке страницы
+(function() {
+    function restoreTransactionsState() {
+        // Восстанавливаем состояние "Hide zero transactions"
+        const savedZeroState = localStorage.getItem('hideZeroTransactions');
+        if (savedZeroState === 'true') {
+            const zeroCheckbox = document.getElementById('hideZeroTransactions');
+            if (zeroCheckbox) {
+                zeroCheckbox.checked = true;
+            }
+        }
+        
+        // Восстанавливаем состояние "Hide TRX transactions"
+        const savedTRXState = localStorage.getItem('hideTRXTransactions');
+        if (savedTRXState === 'true') {
+            const trxCheckbox = document.getElementById('hideTRXTransactions');
+            if (trxCheckbox) {
+                trxCheckbox.checked = true;
+            }
+        }
+        
+        // Используем setTimeout чтобы транзакции успели загрузиться
+        setTimeout(function() {
+            if (savedZeroState === 'true') {
+                toggleZeroTransactions();
+            }
+            if (savedTRXState === 'true') {
+                toggleTRXTransactions();
+            }
+        }, 100);
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', restoreTransactionsState);
+    } else {
+        restoreTransactionsState();
+    }
+})();
+
+function toggleFilters() {
+    const panel = document.getElementById('filtersPanel');
+    if (panel.style.display === 'none') {
+        panel.style.display = 'block';
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+function applyFilters(event) {
+    event.preventDefault();
+    const form = document.getElementById('filtersForm');
+    const formData = new FormData(form);
+    const params = new URLSearchParams();
+    
+    // Добавляем все заполненные поля фильтров
+    for (const [key, value] of formData.entries()) {
+        if (value && value.trim() !== '') {
+            params.append(key, value);
+        }
+    }
+    
+    // Сохраняем текущую сортировку если есть
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('sort_by')) {
+        params.append('sort_by', urlParams.get('sort_by'));
+    }
+    if (urlParams.get('sort_order')) {
+        params.append('sort_order', urlParams.get('sort_order'));
+    }
+    
+    // Перенаправляем с новыми параметрами
+    window.location.href = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+}
+
+function clearFilters() {
+    window.location.href = window.location.pathname;
+}
+
+function sortTable(field) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentSort = urlParams.get('sort_by');
+    const currentOrder = urlParams.get('sort_order') || 'DESC';
+    
+    // Если кликнули по тому же полю - меняем порядок, иначе сортируем по новому полю
+    if (currentSort === field) {
+        urlParams.set('sort_order', currentOrder === 'ASC' ? 'DESC' : 'ASC');
+    } else {
+        urlParams.set('sort_by', field);
+        urlParams.set('sort_order', 'DESC');
+    }
+    
+    window.location.href = window.location.pathname + '?' + urlParams.toString();
+}
+
+// Initialize Bootstrap tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Initialize Sortable for wallet dragging
+    var walletsContainer = document.getElementById('walletsContainer');
+    if (walletsContainer) {
+        var oldOrder = null;
+        
+        var sortable = Sortable.create(walletsContainer, {
+            animation: 150,
+            handle: '.wallet-card',
+            ghostClass: 'sortable-ghost',
+            dragClass: 'sortable-drag',
+            dataIdAttr: 'data-wallet-address',
+            onStart: function(evt) {
+                // Save old order before dragging starts
+                oldOrder = sortable.toArray();
+            },
+            onEnd: function(evt) {
+                // Get new wallet order
+                var newOrder = sortable.toArray();
+                var orders = [];
+                
+                newOrder.forEach(function(address, index) {
+                    if (address) {
+                        orders.push({
+                            address: address,
+                            order: index
+                        });
+                    }
+                });
+                
+                // Send new order to server
+                fetch('/api/wallets/reorder', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ orders: orders })
+                })
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data.success) {
+                        // Show success notification
+                        const toast = document.createElement('div');
+                        toast.className = 'alert alert-success position-fixed top-0 start-50 translate-middle-x mt-3';
+                        toast.style.zIndex = '9999';
+                        toast.innerHTML = '<i class="bi bi-check-circle"></i> Wallet order saved';
+                        document.body.appendChild(toast);
+                        
+                        setTimeout(function() {
+                            toast.remove();
+                        }, 2000);
+                    } else {
+                        console.error('Error saving order:', data.error);
+                        // Revert order on error
+                        if (oldOrder) {
+                            sortable.sort(oldOrder);
+                        }
+                        
+                        // Show error notification
+                        const toast = document.createElement('div');
+                        toast.className = 'alert alert-danger position-fixed top-0 start-50 translate-middle-x mt-3';
+                        toast.style.zIndex = '9999';
+                        toast.innerHTML = '<i class="bi bi-exclamation-circle"></i> Error saving order';
+                        document.body.appendChild(toast);
+                        
+                        setTimeout(function() {
+                            toast.remove();
+                        }, 3000);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('Error saving order:', error);
+                    // Revert order on error
+                    if (oldOrder) {
+                        sortable.sort(oldOrder);
+                    }
+                    
+                    // Show error notification
+                    const toast = document.createElement('div');
+                    toast.className = 'alert alert-danger position-fixed top-0 start-50 translate-middle-x mt-3';
+                    toast.style.zIndex = '9999';
+                    toast.innerHTML = '<i class="bi bi-exclamation-circle"></i> Error saving order';
+                    document.body.appendChild(toast);
+                    
+                    setTimeout(function() {
+                        toast.remove();
+                    }, 3000);
+                });
+            }
+        });
+    }
+});
 </script>
 {% endblock %}

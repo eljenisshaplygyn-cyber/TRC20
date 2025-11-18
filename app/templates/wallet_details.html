@@ -1,18 +1,23 @@
 {% extends "base.html" %}
 
-{% block title %}Детали кошелька - TRC-20 Wallet Manager{% endblock %}
+{% block title %}Wallet Details - TRC-20 Wallet Manager{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-md-8">
-        <!-- Основная информация -->
+        <!-- Main Information -->
         <div class="card">
             <div class="card-header">
-                <h4 class="mb-0"><i class="bi bi-wallet2"></i> Информация о кошельке</h4>
+                <h4 class="mb-0"><i class="bi bi-wallet2"></i> Wallet Information</h4>
             </div>
             <div class="card-body">
+                {% if not wallet.encrypted_private_key %}
+                <div class="alert alert-info mb-3">
+                    <i class="bi bi-eye"></i> <strong>Monitoring Only:</strong> This wallet is added for monitoring purposes only. You can track balances and transactions, but cannot send funds (no private key stored).
+                </div>
+                {% endif %}
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Адрес:</label>
+                    <label class="form-label fw-bold">Address:</label>
                     <div class="input-group">
                         <input type="text" class="form-control wallet-address" id="address"
                                value="{{ wallet.address }}" readonly>
@@ -25,30 +30,30 @@
 
                 <form method="POST" action="{{ url_for('update_wallet_info', address=wallet.address) }}">
                     <div class="mb-3">
-                        <label for="alias" class="form-label fw-bold">Псевдоним:</label>
+                        <label for="alias" class="form-label fw-bold">Alias:</label>
                         <input type="text" class="form-control" id="alias" name="alias"
-                               value="{{ wallet.alias or '' }}" placeholder="Добавить псевдоним">
+                               value="{{ wallet.alias or '' }}" placeholder="Add alias">
                     </div>
 
                     <div class="mb-3">
-                        <label for="client_name" class="form-label fw-bold">Клиент:</label>
+                        <label for="client_name" class="form-label fw-bold">Client:</label>
                         <input type="text" class="form-control" id="client_name" name="client_name"
-                               value="{{ wallet.client_name or '' }}" placeholder="Добавить клиента">
+                               value="{{ wallet.client_name or '' }}" placeholder="Add client">
                     </div>
 
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Сохранить изменения
+                        <i class="bi bi-save"></i> Save Changes
                     </button>
                 </form>
             </div>
         </div>
 
-        <!-- Балансы -->
+        <!-- Balances -->
         <div class="card mt-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="mb-0"><i class="bi bi-cash-stack"></i> Балансы</h4>
+                <h4 class="mb-0"><i class="bi bi-cash-stack"></i> Balances</h4>
                 <button class="btn btn-light btn-sm" onclick="updateBalance('{{ wallet.address }}')">
-                    <i class="bi bi-arrow-clockwise"></i> Обновить
+                    <i class="bi bi-arrow-clockwise"></i> Update
                 </button>
             </div>
             <div class="card-body">
@@ -67,22 +72,22 @@
                     </div>
                 </div>
                 <div class="text-muted mt-3 text-center">
-                    <small>Последнее обновление: {{ wallet.updated_at or 'Не обновлялось' }}</small>
+                    <small>Last update: {{ wallet.updated_at or 'Not updated' }}</small>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <!-- AML Проверка -->
+        <!-- AML Check -->
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-shield-check"></i> AML Проверка</h5>
+                <h5 class="mb-0"><i class="bi bi-shield-check"></i> AML Check</h5>
             </div>
             <div class="card-body">
                 <div id="aml-result">
                     {% if wallet.aml_risk_score == 0 %}
-                        <p class="text-muted text-center">Кошелек не проверен</p>
+                        <p class="text-muted text-center">Wallet not checked</p>
                     {% else %}
                         <div class="text-center">
                             <h2 class="
@@ -91,33 +96,36 @@
                                 {% else %}risk-high{% endif %}">
                                 {{ wallet.aml_risk_score }}
                             </h2>
-                            <p class="text-muted">Риск-скор</p>
+                            <p class="text-muted">Risk Score</p>
                             <small class="text-muted">
-                                Последняя проверка: {{ wallet.aml_last_check or 'Н/Д' }}
+                                Last check: {{ wallet.aml_last_check or 'N/A' }}
                             </small>
                         </div>
                     {% endif %}
                 </div>
                 <button class="btn btn-warning w-100 mt-3" onclick="checkAML('{{ wallet.address }}')">
-                    <i class="bi bi-shield-check"></i> Проверить AML
+                    <i class="bi bi-shield-check"></i> Check AML
                 </button>
             </div>
         </div>
 
-        <!-- Дата создания -->
+        <!-- Created Date -->
         <div class="card mt-3">
             <div class="card-body">
-                <h6><i class="bi bi-calendar"></i> Дата создания</h6>
+                <h6><i class="bi bi-calendar"></i> Created Date</h6>
                 <p class="mb-0">{{ wallet.created_at }}</p>
             </div>
         </div>
 
-        <!-- Действия -->
+        <!-- Actions -->
         <div class="card mt-3">
             <div class="card-body">
-                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100">
-                    <i class="bi bi-arrow-left"></i> Назад к списку
+                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100 mb-2">
+                    <i class="bi bi-arrow-left"></i> Back to List
                 </a>
+                <button type="button" class="btn btn-danger w-100" onclick="confirmDelete('{{ wallet.address }}')">
+                    <i class="bi bi-trash"></i> Delete Wallet
+                </button>
             </div>
         </div>
     </div>
@@ -128,13 +136,13 @@ function copyToClipboard(elementId) {
     const element = document.getElementById(elementId);
     element.select();
     document.execCommand('copy');
-    alert('Скопировано в буфер обмена!');
+    alert('Copied to clipboard!');
 }
 
 function updateBalance(address) {
     const btn = event.target.closest('button');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Обновление...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Updating...';
 
     fetch(`/wallet/${address}/update_balance`, {
         method: 'POST'
@@ -144,24 +152,54 @@ function updateBalance(address) {
         if (data.success) {
             document.getElementById('balance-trx').textContent = data.trx.toFixed(6);
             document.getElementById('balance-usdt').textContent = data.usdt.toFixed(2);
-            alert('Балансы обновлены!');
+            alert('Balances updated!');
         } else {
-            alert('Ошибка обновления балансов');
+            alert('Error updating balances');
         }
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Обновить';
+        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Update';
     })
     .catch(error => {
-        alert('Ошибка: ' + error);
+        alert('Error: ' + error);
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Обновить';
+        btn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Update';
     });
+}
+
+function confirmDelete(address) {
+    const shortAddress = address.substring(0, 10) + '...' + address.substring(address.length - 8);
+    const hasPrivateKey = {{ 'true' if wallet.encrypted_private_key else 'false' }};
+    let message = `Are you sure you want to delete wallet ${shortAddress}?\n\n` +
+        'WARNING: This action is irreversible!\n\n' +
+        'Will be deleted:\n' +
+        '- Wallet data\n' +
+        '- All transactions of this wallet\n';
+    
+    if (hasPrivateKey) {
+        message += '- Encrypted private key\n' +
+                   '- Encrypted seed phrase\n\n' +
+                   'IMPORTANT: Make sure you have a backup of the seed phrase!\n' +
+                   'After deletion, you will not be able to recover access to this wallet.';
+    } else {
+        message += '\nNote: Address book entries will remain for historical reference.';
+    }
+    
+    const confirmation = confirm(message);
+
+    if (confirmation) {
+        // Create form and send POST request
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/wallet/${address}/delete`;
+        document.body.appendChild(form);
+        form.submit();
+    }
 }
 
 function checkAML(address) {
     const btn = event.target;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Проверка...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Checking...';
 
     fetch(`/wallet/${address}/aml_check`, {
         method: 'POST'
@@ -176,21 +214,21 @@ function checkAML(address) {
             document.getElementById('aml-result').innerHTML = `
                 <div class="text-center">
                     <h2 class="${riskClass}">${data.risk_score}</h2>
-                    <p class="text-muted">Риск-скор</p>
+                    <p class="text-muted">Risk Score</p>
                     <p>${data.details}</p>
                 </div>
             `;
-            alert('AML проверка завершена!');
+            alert('AML check completed!');
         } else {
-            alert('Ошибка AML проверки');
+            alert('AML check error');
         }
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-shield-check"></i> Проверить AML';
+        btn.innerHTML = '<i class="bi bi-shield-check"></i> Check AML';
     })
     .catch(error => {
-        alert('Ошибка: ' + error);
+        alert('Error: ' + error);
         btn.disabled = false;
-        btn.innerHTML = '<i class="bi bi-shield-check"></i> Проверить AML';
+        btn.innerHTML = '<i class="bi bi-shield-check"></i> Check AML';
     });
 }
 </script>

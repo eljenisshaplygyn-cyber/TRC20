@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Результат AML проверки - TRC-20 Wallet Manager{% endblock %}
+{% block title %}AML Check Result - TRC-20 Wallet Manager{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h4 class="mb-0"><i class="bi bi-shield-check"></i> Результат AML проверки</h4>
+                <h4 class="mb-0"><i class="bi bi-shield-check"></i> AML Check Result</h4>
             </div>
             <div class="card-body">
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Проверенный адрес:</label>
+                    <label class="form-label fw-bold">Checked Address:</label>
                     <div class="wallet-address p-2">{{ result.address }}</div>
                 </div>
 
@@ -22,7 +22,7 @@
                         {% else %}risk-high{% endif %}">
                         {{ result.risk_score }}
                     </h1>
-                    <h5>Риск-скор</h5>
+                    <h5>Risk Score</h5>
                     <p class="lead">{{ result.details }}</p>
                 </div>
 
@@ -32,20 +32,20 @@
                     {% else %}alert-danger{% endif %}" role="alert">
                     <h5>
                         {% if result.risk_level == 'low' %}
-                            <i class="bi bi-check-circle"></i> Низкий риск
+                            <i class="bi bi-check-circle"></i> Low Risk
                         {% elif result.risk_level == 'medium' %}
-                            <i class="bi bi-exclamation-triangle"></i> Средний риск
+                            <i class="bi bi-exclamation-triangle"></i> Medium Risk
                         {% else %}
-                            <i class="bi bi-x-circle"></i> Высокий риск
+                            <i class="bi bi-x-circle"></i> High Risk
                         {% endif %}
                     </h5>
                     <p class="mb-0">
                         {% if result.risk_level == 'low' %}
-                            Адрес безопасен для проведения транзакций.
+                            Address is safe for transactions.
                         {% elif result.risk_level == 'medium' %}
-                            Рекомендуется проявить осторожность при работе с этим адресом.
+                            Caution is recommended when working with this address.
                         {% else %}
-                            Не рекомендуется проводить транзакции с этим адресом!
+                            Transactions with this address are not recommended!
                         {% endif %}
                     </p>
                 </div>
@@ -53,15 +53,15 @@
                 {% if result.sources %}
                 <div class="card mt-4">
                     <div class="card-header bg-light">
-                        <h6 class="mb-0">Источники средств</h6>
+                        <h6 class="mb-0">Fund Sources</h6>
                     </div>
                     <div class="card-body">
                         <table class="table table-sm">
                             <thead>
                                 <tr>
-                                    <th>Тип</th>
-                                    <th>Источник</th>
-                                    <th>Процент</th>
+                                    <th>Type</th>
+                                    <th>Source</th>
+                                    <th>Percentage</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -69,11 +69,11 @@
                                 <tr>
                                     <td>
                                         {% if source.type == 'exchange' %}
-                                            <span class="badge bg-success">Биржа</span>
+                                            <span class="badge bg-success">Exchange</span>
                                         {% elif source.type == 'mixer' %}
-                                            <span class="badge bg-warning">Миксер</span>
+                                            <span class="badge bg-warning">Mixer</span>
                                         {% elif source.type == 'personal' %}
-                                            <span class="badge bg-info">Личный</span>
+                                            <span class="badge bg-info">Personal</span>
                                         {% else %}
                                             <span class="badge bg-danger">{{ source.type }}</span>
                                         {% endif %}
@@ -90,10 +90,10 @@
 
                 <div class="d-grid gap-2 mt-4">
                     <a href="{{ url_for('aml_check') }}" class="btn btn-primary">
-                        <i class="bi bi-arrow-left"></i> Проверить другой адрес
+                        <i class="bi bi-arrow-left"></i> Check Another Address
                     </a>
                     <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
-                        <i class="bi bi-house"></i> Вернуться на главную
+                        <i class="bi bi-house"></i> Return to Home
                     </a>
                 </div>
             </div>

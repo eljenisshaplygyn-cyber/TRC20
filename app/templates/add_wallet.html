@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Add Wallet for Monitoring - TRC-20 Wallet Manager{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-eye"></i> Add Wallet for Monitoring</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="address" class="form-label">TRON Wallet Address <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control font-monospace" id="address" name="address"
+                               placeholder="Txxxxxxxxxxxxxxxxxxxxxxxxxxxxx" required
+                               pattern="^T[a-zA-Z0-9]{33}$"
+                               title="TRON address must start with 'T' and be 34 characters long">
+                        <small class="form-text text-muted">
+                            Enter the TRON wallet address you want to monitor (starts with 'T', 34 characters)
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="alias" class="form-label">Wallet Alias (optional)</label>
+                        <input type="text" class="form-control" id="alias" name="alias"
+                               placeholder="e.g., Exchange Wallet">
+                        <small class="form-text text-muted">
+                            A convenient name to identify the wallet
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="client_name" class="form-label">Client (optional)</label>
+                        <input type="text" class="form-control" id="client_name" name="client_name"
+                               placeholder="e.g., John Doe">
+                        <small class="form-text text-muted">
+                            Specify who owns this wallet
+                        </small>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Info:</strong> This wallet will be added for monitoring only. You will be able to track its balance and transactions, but you won't be able to send funds from it (no private key required).
+                    </div>
+
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        If a wallet with this address already exists in the system, you will be redirected to its page.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="bi bi-eye"></i> Add Wallet for Monitoring
+                    </button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <a href="{{ url_for('index') }}" class="text-muted">
+                        <i class="bi bi-arrow-left"></i> Back to wallet list
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Card -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5><i class="bi bi-info-circle"></i> Monitoring Features</h5>
+                <ul>
+                    <li><strong>Balance Tracking:</strong> Monitor TRX and USDT balances in real-time</li>
+                    <li><strong>Transaction History:</strong> View all incoming and outgoing transactions</li>
+                    <li><strong>AML Checks:</strong> Perform AML risk assessments on the wallet</li>
+                    <li><strong>No Private Key Required:</strong> Safe to monitor wallets you don't control</li>
+                    <li><strong>Read-Only Access:</strong> You can only view information, not send funds</li>
+                    <li>The system will automatically fetch the current balance when adding the wallet</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addressInput = document.getElementById('address');
+    
+    // Auto-format address input (remove spaces, preserve case)
+    addressInput.addEventListener('input', function(e) {
+        let value = e.target.value.trim();
+        // Remove any spaces or invalid characters, but preserve case
+        value = value.replace(/[^T0-9A-Za-z]/g, '');
+        e.target.value = value;
+    });
+    
+    // Validate address format on blur
+    addressInput.addEventListener('blur', function(e) {
+        const value = e.target.value.trim();
+        if (value && !value.match(/^T[a-zA-Z0-9]{33}$/i)) {
+            e.target.setCustomValidity('Invalid TRON address format. Must start with T and be 34 characters long.');
+        } else {
+            e.target.setCustomValidity('');
+        }
+    });
+});
+</script>
+{% endblock %}
+

@@ -161,138 +161,185 @@ class TronAPI:
     def get_transactions(self, address: str, limit: int = 50) -> List[Dict]:
         """
         Получить историю транзакций для адреса
-
+        
         Args:
             address: TRON адрес
-            limit: Максимальное количество транзакций
-
+            limit: Максимальное количество транзакций (0 = все транзакции)
+        
         Returns:
             Список транзакций
         """
         transactions = []
         
         try:
-            # Используем прямой HTTP запрос к TronGrid API для получения транзакций
-            api_url = f"{self.primary_url}/v1/accounts/{address}/transactions"
-            params = {
-                'limit': limit,
-                'only_confirmed': True
-            }
-            
             headers = {}
             if self.api_key:
                 headers['TRON-PRO-API-KEY'] = self.api_key
             
-            with httpx.Client(timeout=10.0) as client:
-                response = client.get(api_url, params=params, headers=headers)
-                response.raise_for_status()
-                data = response.json()
-                
-                if 'data' in data:
-                    for tx in data['data']:
-                        tx_hash = tx.get('txID', '')
-                        timestamp = tx.get('block_timestamp', 0) / 1000
-                        
-                        # Получаем данные из raw_data
-                        raw_data = tx.get('raw_data', {})
-                        contract = raw_data.get('contract', [])
-                        
-                        tx_type = 'unknown'
-                        amount = 0.0
-                        token = 'TRX'
-                        from_addr = ''
-                        to_addr = ''
-                        
-                        if contract:
-                            contract_type = contract[0].get('type', '')
-                            parameter = contract[0].get('parameter', {}).get('value', {})
-                            
-                            if contract_type == 'TransferContract':
-                                tx_type = 'transfer'
-                                amount = parameter.get('amount', 0) / 1_000_000  # Конвертируем в TRX
-                                from_addr = parameter.get('owner_address', '')
-                                to_addr = parameter.get('to_address', '')
-                                
-                                # Конвертируем адреса из hex в base58
-                                try:
-                                    from_addr = self.client.to_base58check_address(from_addr)
-                                except:
-                                    pass
-                                try:
-                                    to_addr = self.client.to_base58check_address(to_addr)
-                                except:
-                                    pass
-                            
-                            elif contract_type == 'TriggerSmartContract':
-                                tx_type = 'smart_contract'
-                                from_addr = parameter.get('owner_address', '')
-                                contract_addr = parameter.get('contract_address', '')
-                                
-                                try:
-                                    from_addr = self.client.to_base58check_address(from_addr)
-                                    contract_addr = self.client.to_base58check_address(contract_addr)
-                                except:
-                                    pass
-                                
-                                # Если это USDT контракт, пытаемся получить данные из событий
-                                if contract_addr == self.usdt_contract:
-                                    token = 'USDT'
-                                    # Получаем события из ret
-                                    ret = tx.get('ret', [])
-                                    if ret and len(ret) > 0:
-                                        contract_ret = ret[0].get('contractRet', '')
-                                        if contract_ret == 'SUCCESS':
-                                            # Данные события нужно получать отдельно
-                                            pass
-                        
-                        transactions.append({
-                            'tx_hash': tx_hash,
-                            'type': tx_type,
-                            'amount': amount,
-                            'token': token,
-                            'from_address': from_addr,
-                            'to_address': to_addr,
-                            'timestamp': timestamp
-                        })
-                
-                # Получаем TRC-20 транзакции отдельно
-                trc20_url = f"{self.primary_url}/v1/accounts/{address}/transactions/trc20"
-                trc20_params = {
-                    'limit': limit,
-                    'contract_address': self.usdt_contract,
+            with httpx.Client(timeout=30.0) as client:
+                # Получаем TRX транзакции с пагинацией
+                api_url = f"{self.primary_url}/v1/accounts/{address}/transactions"
+                params = {
+                    'limit': 200,  # Максимальный лимит на страницу
                     'only_confirmed': True
                 }
                 
-                try:
-                    trc20_response = client.get(trc20_url, params=trc20_params, headers=headers)
-                    trc20_response.raise_for_status()
-                    trc20_data = trc20_response.json()
+                fingerprint = None
+                max_pages = 50  # Ограничение на количество страниц для безопасности
+                
+                for page in range(max_pages):
+                    if fingerprint:
+                        params['fingerprint'] = fingerprint
                     
-                    if 'data' in trc20_data:
+                    try:
+                        response = client.get(api_url, params=params, headers=headers)
+                        response.raise_for_status()
+                        data = response.json()
+                        
+                        if 'data' not in data or not data['data']:
+                            break
+                        
+                        for tx in data['data']:
+                            tx_hash = tx.get('txID', '')
+                            if not tx_hash:
+                                continue
+                                
+                            timestamp = tx.get('block_timestamp', 0) / 1000
+                            
+                            # Получаем данные из raw_data
+                            raw_data = tx.get('raw_data', {})
+                            contract = raw_data.get('contract', [])
+                            
+                            tx_type = 'unknown'
+                            amount = 0.0
+                            token = 'TRX'
+                            from_addr = ''
+                            to_addr = ''
+                            
+                            if contract:
+                                contract_type = contract[0].get('type', '')
+                                parameter = contract[0].get('parameter', {}).get('value', {})
+                                
+                                if contract_type == 'TransferContract':
+                                    tx_type = 'transfer'
+                                    amount = parameter.get('amount', 0) / 1_000_000
+                                    from_addr = parameter.get('owner_address', '')
+                                    to_addr = parameter.get('to_address', '')
+                                    
+                                    try:
+                                        from_addr = self.client.to_base58check_address(from_addr)
+                                    except:
+                                        from_addr = ''
+                                    try:
+                                        to_addr = self.client.to_base58check_address(to_addr)
+                                    except:
+                                        to_addr = ''
+                                    
+                                    if (from_addr or to_addr) and amount > 0:
+                                        transactions.append({
+                                            'tx_hash': tx_hash,
+                                            'type': tx_type,
+                                            'amount': amount,
+                                            'token': token,
+                                            'from_address': from_addr,
+                                            'to_address': to_addr,
+                                            'timestamp': timestamp
+                                        })
+                        
+                        # Проверяем наличие следующей страницы
+                        meta = data.get('meta', {})
+                        fingerprint = meta.get('fingerprint')
+                        if not fingerprint:
+                            break
+                        
+                        # Если указан лимит и мы уже получили достаточно транзакций
+                        if limit > 0 and len(transactions) >= limit:
+                            break
+                            
+                    except Exception as e:
+                        logger.warning(f"Ошибка получения страницы {page + 1} TRX транзакций: {e}")
+                        break
+                
+                # Получаем TRC-20 транзакции с пагинацией
+                trc20_url = f"{self.primary_url}/v1/accounts/{address}/transactions/trc20"
+                trc20_params = {
+                    'limit': 200,
+                    'only_confirmed': True
+                }
+                
+                fingerprint = None
+                
+                for page in range(max_pages):
+                    if fingerprint:
+                        trc20_params['fingerprint'] = fingerprint
+                    
+                    try:
+                        trc20_response = client.get(trc20_url, params=trc20_params, headers=headers)
+                        trc20_response.raise_for_status()
+                        trc20_data = trc20_response.json()
+                        
+                        if 'data' not in trc20_data or not trc20_data['data']:
+                            break
+                        
                         for tx in trc20_data['data']:
                             tx_hash = tx.get('transaction_id', '')
+                            if not tx_hash:
+                                continue
+                                
                             timestamp = tx.get('block_timestamp', 0) / 1000
                             from_addr = tx.get('from', '')
                             to_addr = tx.get('to', '')
                             value = tx.get('value', '0')
+                            contract_addr = tx.get('contract_address', '')
                             
-                            # USDT имеет 6 десятичных знаков
+                            # Определяем токен: по умолчанию TRC20, если это USDT контракт - меняем на USDT
+                            token = 'TRC20'
+                            if contract_addr:
+                                try:
+                                    # Пытаемся конвертировать адрес контракта в base58, если он в hex формате
+                                    if len(contract_addr) == 42 and contract_addr.startswith('41'):
+                                        # Это hex формат адреса, конвертируем в base58
+                                        contract_addr = self.client.to_base58check_address(contract_addr)
+                                except:
+                                    # Если конвертация не удалась, используем адрес как есть
+                                    pass
+                                
+                                # Нормализуем адреса для сравнения (приводим к верхнему регистру и убираем пробелы)
+                                contract_addr_normalized = contract_addr.strip().upper()
+                                usdt_contract_normalized = self.usdt_contract.strip().upper()
+                                
+                                if contract_addr_normalized == usdt_contract_normalized:
+                                    token = 'USDT'
+                            
                             try:
                                 amount = int(value) / 1_000_000
                             except:
                                 amount = 0.0
                             
-                            transactions.append({
-                                'tx_hash': tx_hash,
-                                'type': 'trc20_transfer',
-                                'amount': amount,
-                                'token': 'USDT',
-                                'from_address': from_addr,
-                                'to_address': to_addr,
-                                'timestamp': timestamp
-                            })
-                except Exception as e:
-                    logger.warning(f"Ошибка получения TRC-20 транзакций: {e}")
+                            if from_addr and to_addr and amount > 0:
+                                transactions.append({
+                                    'tx_hash': tx_hash,
+                                    'type': 'trc20_transfer',
+                                    'amount': amount,
+                                    'token': token,
+                                    'from_address': from_addr,
+                                    'to_address': to_addr,
+                                    'timestamp': timestamp
+                                })
+                        
+                        # Проверяем наличие следующей страницы
+                        meta = trc20_data.get('meta', {})
+                        fingerprint = meta.get('fingerprint')
+                        if not fingerprint:
+                            break
+                        
+                        # Если указан лимит и мы уже получили достаточно транзакций
+                        if limit > 0 and len(transactions) >= limit:
+                            break
+                            
+                    except Exception as e:
+                        logger.warning(f"Ошибка получения страницы {page + 1} TRC-20 транзакций: {e}")
+                        break
                     
         except Exception as e:
             logger.error(f"Ошибка получения транзакций для {address}: {e}")
@@ -301,8 +348,11 @@ class TronAPI:
         seen_hashes = set()
         unique_transactions = []
         for tx in sorted(transactions, key=lambda x: x.get('timestamp', 0), reverse=True):
-            if tx['tx_hash'] not in seen_hashes:
+            if tx['tx_hash'] and tx['tx_hash'] not in seen_hashes:
                 seen_hashes.add(tx['tx_hash'])
                 unique_transactions.append(tx)
         
-        return unique_transactions[:limit]
+        # Применяем лимит только в конце
+        if limit > 0:
+            return unique_transactions[:limit]
+        return unique_transactions

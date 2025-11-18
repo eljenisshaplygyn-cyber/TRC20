@@ -12,3 +12,9 @@ env/
 .idea/
 *.log
 instance/
+.DS_Store
+wallets.db
+*.pyc
+*.pyo
+*.pyd
+.Python

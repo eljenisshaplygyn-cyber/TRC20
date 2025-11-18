@@ -1,109 +1,109 @@
 {% extends "base.html" %}
 
-{% block title %}Импорт кошелька - TRC-20 Wallet Manager{% endblock %}
+{% block title %}Import Wallet - TRC-20 Wallet Manager{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h4 class="mb-0"><i class="bi bi-download"></i> Импорт существующего кошелька</h4>
+                <h4 class="mb-0"><i class="bi bi-download"></i> Import Existing Wallet</h4>
             </div>
             <div class="card-body">
                 <form method="POST">
-                    <!-- Выбор метода импорта -->
+                    <!-- Import Method Selection -->
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Метод импорта <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold">Import Method <span class="text-danger">*</span></label>
                         <div class="btn-group w-100" role="group">
                             <input type="radio" class="btn-check" name="import_method" id="method_mnemonic" value="mnemonic" checked>
                             <label class="btn btn-outline-primary" for="method_mnemonic" onclick="showImportMethod('mnemonic')">
-                                <i class="bi bi-key"></i> Сид-фраза
+                                <i class="bi bi-key"></i> Seed Phrase
                             </label>
 
                             <input type="radio" class="btn-check" name="import_method" id="method_private_key" value="private_key">
                             <label class="btn btn-outline-primary" for="method_private_key" onclick="showImportMethod('private_key')">
-                                <i class="bi bi-shield-lock"></i> Приватный ключ
+                                <i class="bi bi-shield-lock"></i> Private Key
                             </label>
                         </div>
                     </div>
 
-                    <!-- Импорт по сид-фразе -->
+                    <!-- Import by Seed Phrase -->
                     <div id="mnemonic_input" class="import-method-section">
                         <div class="mb-3">
-                            <label for="mnemonic" class="form-label">Сид-фраза (12 слов) <span class="text-danger">*</span></label>
+                            <label for="mnemonic" class="form-label">Seed Phrase (12 words) <span class="text-danger">*</span></label>
                             <textarea class="form-control" id="mnemonic" name="mnemonic" rows="3"
                                       placeholder="word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12"></textarea>
                             <small class="form-text text-muted">
-                                Введите 12 слов сид-фразы через пробел
+                                Enter 12 seed phrase words separated by spaces
                             </small>
                         </div>
                     </div>
 
-                    <!-- Импорт по приватному ключу -->
+                    <!-- Import by Private Key -->
                     <div id="private_key_input" class="import-method-section" style="display: none;">
                         <div class="mb-3">
-                            <label for="private_key" class="form-label">Приватный ключ (64 hex символа) <span class="text-danger">*</span></label>
+                            <label for="private_key" class="form-label">Private Key (64 hex characters) <span class="text-danger">*</span></label>
                             <input type="text" class="form-control font-monospace" id="private_key" name="private_key"
                                    placeholder="0123456789abcdef...">
                             <small class="form-text text-muted">
-                                Введите приватный ключ в hex формате (с префиксом 0x или без)
+                                Enter private key in hex format (with or without 0x prefix)
                             </small>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="alias" class="form-label">Псевдоним кошелька (опционально)</label>
+                        <label for="alias" class="form-label">Wallet Alias (optional)</label>
                         <input type="text" class="form-control" id="alias" name="alias"
-                               placeholder="Например: Рабочий кошелек">
+                               placeholder="e.g., Work Wallet">
                         <small class="form-text text-muted">
-                            Удобное название для идентификации кошелька
+                            A convenient name to identify the wallet
                         </small>
                     </div>
 
                     <div class="mb-3">
-                        <label for="client_name" class="form-label">Клиент (опционально)</label>
+                        <label for="client_name" class="form-label">Client (optional)</label>
                         <input type="text" class="form-control" id="client_name" name="client_name"
-                               placeholder="Например: Иван Иванов">
+                               placeholder="e.g., John Doe">
                         <small class="form-text text-muted">
-                            Укажите, кому принадлежит этот кошелек
+                            Specify who owns this wallet
                         </small>
                     </div>
 
                     <div class="alert alert-danger" role="alert">
                         <i class="bi bi-shield-exclamation"></i>
-                        <strong>Внимание!</strong> Никогда не вводите сид-фразу на непроверенных сайтах!
-                        Убедитесь, что используете локально установленное приложение.
+                        <strong>Warning!</strong> Never enter your seed phrase on untrusted websites!
+                        Make sure you are using a locally installed application.
                     </div>
 
                     <div class="alert alert-info" role="alert">
                         <i class="bi bi-info-circle"></i>
-                        Если кошелек с таким адресом уже существует в системе, вы будете перенаправлены на его страницу.
+                        If a wallet with this address already exists in the system, you will be redirected to its page.
                     </div>
 
                     <button type="submit" class="btn btn-success btn-lg w-100">
-                        <i class="bi bi-download"></i> Импортировать кошелек
+                        <i class="bi bi-download"></i> Import Wallet
                     </button>
                 </form>
 
                 <div class="mt-4 text-center">
                     <a href="{{ url_for('index') }}" class="text-muted">
-                        <i class="bi bi-arrow-left"></i> Вернуться к списку кошельков
+                        <i class="bi bi-arrow-left"></i> Back to wallet list
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- Информационная карточка -->
+        <!-- Information Card -->
         <div class="card mt-4">
             <div class="card-body">
-                <h5><i class="bi bi-info-circle"></i> Безопасность импорта</h5>
+                <h5><i class="bi bi-info-circle"></i> Import Security</h5>
                 <ul>
-                    <li><strong>Сид-фраза:</strong> восстанавливает полный доступ к кошельку, включая мнемонику</li>
-                    <li><strong>Приватный ключ:</strong> восстанавливает доступ к кошельку без мнемоники</li>
-                    <li>Все данные надежно шифруются перед сохранением в базе данных</li>
-                    <li>После импорта вы сможете управлять этим кошельком через систему</li>
-                    <li>Система автоматически определит адрес кошелька</li>
-                    <li>При импорте по приватному ключу мнемоника не сохраняется (так как её нет)</li>
+                    <li><strong>Seed Phrase:</strong> restores full access to the wallet, including mnemonic</li>
+                    <li><strong>Private Key:</strong> restores access to the wallet without mnemonic</li>
+                    <li>All data is securely encrypted before saving to the database</li>
+                    <li>After import, you will be able to manage this wallet through the system</li>
+                    <li>The system will automatically determine the wallet address</li>
+                    <li>When importing by private key, the mnemonic is not saved (as it doesn't exist)</li>
                 </ul>
             </div>
         </div>
@@ -114,12 +114,12 @@
 {% block extra_js %}
 <script>
 function showImportMethod(method) {
-    // Скрываем все секции
+    // Hide all sections
     document.querySelectorAll('.import-method-section').forEach(section => {
         section.style.display = 'none';
     });
 
-    // Показываем выбранную секцию
+    // Show selected section
     if (method === 'mnemonic') {
         document.getElementById('mnemonic_input').style.display = 'block';
         document.getElementById('mnemonic').setAttribute('required', 'required');
